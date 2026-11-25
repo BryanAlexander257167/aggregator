@@ -1,8 +1,14 @@
 name: Process
 on:
   schedule:
-    - cron: "05 03 * * *"
+    - cron: "05 05 * * *"
+      timezone: "Asia/Shanghai"
     - cron: "05 11 * * *"
+      timezone: "Asia/Shanghai"
+    - cron: "05 17 * * *"
+      timezone: "Asia/Shanghai"
+    - cron: "05 20 * * *"
+      timezone: "Asia/Shanghai"
   workflow_dispatch:
 
 env:
@@ -48,7 +54,7 @@ jobs:
         run: pip3 install -r requirements.txt
 
       - name: Process
-        run: python -u subscribe/process.py --overwrite
+        run: python -u subscribe/process.py
 
       - name: Timestamp
         run: date
