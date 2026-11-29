@@ -834,16 +834,41 @@ GH_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 
 | 配置项   | 类型    | 必需性 | 默认值  | 说明                            |
 | -------- | ------- | ------ | ------- | ------------------------------- |
-| `enable` | boolean | 可选   | `false` | 是否启用此脚本                  |
-| `plugin` | string  | 必需   | `""`    | 插件名，对应 `crawl/scripts` 下的注册名 |
+| `enable` | boolean | 可选   | `true`  | 是否启用此脚本                  |
+| `plugin` | string  | 必需   | `""`    | 插件名，对应 `crawl/channels/plugins` 下的注册名 |
 | `persist` | string/object | 可选 | | 引用 `storage.items` 名或内联存储项 |
 | `task` | object  | 可选   | `{}`    | 生成 TaskConfig 的参数 |
 
 公共字段只有 `enable` / `plugin` / `persist` / `task`，其余为插件私有字段。
 
+**从最新文章抓取订阅 (`article_subscriptions`)**：
+
+插件每次读取栏目页，只打开最新的一篇匹配文章。优先按链接路径、链接标题或链接文字里的日期排序；没有可识别日期时，使用栏目里的链接顺序。`article_pattern` 匹配同源文章的完整 URL，`subscribe_pattern` 匹配文章中链接或正文里的完整订阅 URL。找不到匹配的订阅时，本次不回退到旧文章。
+
+下面使用示例域名。接入时，将栏目 `url`、`article_pattern` 和 `subscribe_pattern` 替换为实际站点对应的地址和匹配规则，再把配置项追加到 `crawl.scripts`。`crawl.enable` 需为 `true`，且 `nodes` 必须是已有分组。插件只把发现的订阅交给项目的订阅校验和下载流程，不保留旧文章订阅供后续运行重用。
+
+```json
+[
+    {
+        "plugin": "article_subscriptions",
+        "url": "https://blog.example.com/category/nodes/",
+        "article_pattern": "https://blog\\.example\\.com/posts/\\d+\\.html",
+        "subscribe_pattern": "https://downloads\\.example\\.com/subscriptions/[A-Za-z0-9._-]+\\.yaml",
+        "task": {"push_to": ["nodes"], "rename": "blog-{name}"}
+    },
+    {
+        "plugin": "article_subscriptions",
+        "url": "https://news.example.com/nodes/",
+        "article_pattern": "https://news\\.example\\.com/nodes/[^/?#]+\\.html",
+        "subscribe_pattern": "https://files\\.example\\.com/uploads/\\d{4}/\\d{2}/[0-9]+-\\d{8}\\.ya?ml",
+        "task": {"push_to": ["nodes"], "rename": "news-{name}"}
+    }
+]
+```
+
 **脚本开发示例**：
 
-插件放在 `subscribe/crawl/scripts/` 下，实现 `parse(ctx) -> TConfig` 和 `run(config, ctx) -> ChannelResult`，并用 `plugin` 名注册。
+插件放在 `subscribe/crawl/channels/plugins/` 下，实现 `parse(ctx) -> TConfig` 和 `run(config, ctx) -> ChannelResult`，并用 `plugin` 名注册。
 
 **完整示例**：
 ```json
