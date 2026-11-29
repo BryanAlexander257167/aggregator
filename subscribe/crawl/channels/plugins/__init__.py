@@ -5,6 +5,7 @@ from importlib import import_module
 from .base import PLUGINS, PluginContext
 
 for _name in (
+    "article_subscriptions",
     "dynamic",
     "fofa",
     "gitforks",
